@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PharmaSees - Counter 2 Transaction History</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #f8f7fc;
+            --purple-primary: #7c3aed;
+            --purple-light: #ece8fe;
+            --purple-lighter: #f3f0ff;
+            --purple-text: #2e1065;
+            --text-main: #1e1b4b;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+            --green-badge: #16a34a;
+            --green-bg: #dcfce7;
+            --red-badge: #dc2626;
+            --red-bg: #fee2e2;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 24px 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Header Styles */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-decoration: none;
+        }
+
+        .logo-text h1 {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .nav-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 22px;
+            border-radius: 9999px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .nav-pill.active {
+            background-color: var(--purple-light);
+            color: var(--purple-text);
+        }
+
+        .nav-pill.inactive {
+            background-color: transparent;
+            color: var(--text-muted);
+        }
+
+        .nav-pill.inactive:hover {
+            background-color: rgba(124, 58, 237, 0.05);
+            color: var(--text-main);
+        }
+
+        .profile-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background-color: var(--purple-light);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--purple-text);
+        }
+
+        /* Title & Filter Header */
+        .page-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+        }
+
+        .title-group {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .title-icon {
+            width: 52px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #5b21b6;
+        }
+
+        .title-group h2 {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.8px;
+            margin-bottom: 2px;
+        }
+
+        .title-group p {
+            font-size: 15px;
+            color: #5b21b6;
+            opacity: 0.75;
+            font-weight: 500;
+        }
+
+        /* Date Filter Pill */
+        .date-filter-wrapper {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .date-filter-wrapper svg.cal-icon {
+            position: absolute;
+            left: 18px;
+            pointer-events: none;
+            color: var(--text-main);
+        }
+
+        .date-filter-wrapper svg.chevron-icon {
+            position: absolute;
+            right: 18px;
+            pointer-events: none;
+            color: var(--text-main);
+        }
+
+        .date-select {
+            appearance: none;
+            background: white;
+            border: 1px solid rgba(221, 214, 254, 0.9);
+            border-radius: 9999px;
+            padding: 12px 46px 12px 46px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(124, 58, 237, 0.08);
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .date-select:hover {
+            border-color: var(--purple-primary);
+        }
+
+        /* Table Card Container */
+        .table-card {
+            background: white;
+            border-radius: 24px;
+            padding: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        thead tr {
+            background-color: var(--purple-lighter);
+        }
+
+        thead th {
+            padding: 16px 24px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        thead th:first-child {
+            border-top-left-radius: 16px;
+            border-bottom-left-radius: 16px;
+        }
+
+        thead th:last-child {
+            border-top-right-radius: 16px;
+            border-bottom-right-radius: 16px;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #f3f4f6;
+            transition: background-color 0.15s ease;
+        }
+
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background-color: #faf9fe;
+        }
+
+        tbody td {
+            padding: 16px 24px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-main);
+            vertical-align: middle;
+        }
+
+        /* Medicine Cell with Image */
+        .med-cell {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .med-thumb {
+            width: 54px;
+            height: 36px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: #f8f7fc;
+            border: 1px solid #ede9fe;
+            flex-shrink: 0;
+        }
+
+        /* Center aligned columns */
+        .text-center {
+            text-align: center;
+        }
+
+        /* Result Status Pills */
+        .result-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .result-pill.verified {
+            background-color: var(--green-bg);
+            color: var(--green-badge);
+        }
+
+        .result-pill.not-verified {
+            background-color: var(--red-bg);
+            color: var(--red-badge);
+        }
+
+        /* Table Footer & Pagination */
+        .table-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 24px 10px 24px;
+            border-top: 1px solid #f3f4f6;
+            margin-top: 4px;
+        }
+
+        .showing-text {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .pagination {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .page-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            background: white;
+            color: var(--text-main);
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .page-btn:hover:not(.active) {
+            background-color: var(--purple-lighter);
+            border-color: #ddd6fe;
+        }
+
+        .page-btn.active {
+            background-color: var(--purple-primary);
+            color: white;
+            border-color: var(--purple-primary);
+            box-shadow: 0 4px 10px rgba(124, 58, 237, 0.25);
+        }
+
+        @media (max-width: 900px) {
+            body { padding: 16px 20px; }
+            .table-card { overflow-x: auto; }
+            .page-title-row { flex-direction: column; align-items: flex-start; gap: 16px; }
+        }
+        .date-select {
+    appearance: none;
+    background: white;
+    border: 1px solid rgba(221, 214, 254, 0.9);
+    border-radius: 9999px;
+    padding: 12px 18px 12px 46px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-main);
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(124, 58, 237, 0.08);
+    outline: none;
+}
+
+.date-select:hover {
+    border-color: var(--purple-primary);
+}
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <a href="counter2.html" class="logo-container">
+            <img src="logo.png" alt="Logo" style="width: 40px; height: 40px; object-fit: contain;" onerror="this.style.display='none';">
+            <div class="logo-text">
+                <h1>PharmaSees</h1>
+            </div>
+        </a>
+        <div class="header-right">
+            <div class="nav-links">
+                <a href="counter2.html" class="nav-pill inactive">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12l2 6-8 12L4 9l2-6z"/></svg>
+                    Medicines
+                </a>
+                <a href="transactions2.html" class="nav-pill active">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 6 12 12 16 14"/></svg>
+                    Transactions
+                </a>
+            </div>
+            <button class="profile-btn" aria-label="Logout" onclick="logout()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M10 17l5-5-5-5v3H3v4h7v3zm9-14H5a2 2 0 0 0-2 2v4h2V5h14v14H5v-4H3v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/>
+    </svg>
+</button>
+        </div>
+    </header>
+
+    <!-- Page Title & Date Filter -->
+    <section class="page-title-row">
+        <div class="title-group">
+            <div class="title-icon">
+                <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                    <path d="M3 3v5h5"/>
+                    <path d="M12 7v5l3 2"/>
+                </svg>
+            </div>
+            <div>
+                <h2>Counter 2 Transaction History</h2>
+                <p>View past medicine retrieval transactions.</p>
+            </div>
+        </div>
+
+        <div class="date-filter-wrapper">
+    <svg class="cal-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+        <line x1="16" y1="2" x2="16" y2="6"/>
+        <line x1="8" y1="2" x2="8" y2="6"/>
+        <line x1="3" y1="10" x2="21" y2="10"/>
+    </svg>
+
+    <input type="date" id="dateFilter" class="date-select" onchange="filterByDate()">
+
+    <button type="button" onclick="clearDateFilter()" style="border:none; background:#ece8fe; color:#2e1065; padding:10px 14px; border-radius:999px; font-weight:700; cursor:pointer;">
+        All Dates
+    </button>
+</div>
+    </section>
+
+    <!-- Transactions Table Card -->
+    <section class="table-card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Transaction #</th>
+                    <th>Medicine</th>
+                    <th class="text-center">Counter</th>
+                    <th class="text-center">Quantity</th>
+                    <th>Date &amp; Time</th>
+                    <th>Result</th>
+                </tr>
+            </thead>
+            <tbody id="transactionBody">
+
+        </table>
+
+        <!-- Footer & Pagination -->
+        <div class="table-footer">
+            <span class="showing-text" id="showingText">Showing 1&ndash;5 of 5 transactions</span>
+            <div class="pagination">
+                <button class="page-btn" aria-label="Previous Page">&lsaquo;</button>
+                <button class="page-btn active">1</button>
+                <button class="page-btn" aria-label="Next Page">&rsaquo;</button>
+            </div>
+        </div>
+    </section>
+
+       <script>
+        let allTransactions = [];
+
+        function getMedicineImage(medCode, brand) {
+            const codeMap = {
+                'MED-001': 'paracetamol.jpg',
+                'MED-002': 'enervon.jpg',
+                'MED-003': 'biogesic.jpg',
+                'MED-004': 'cetirizine.jpg',
+                'MED-005': 'ascorbic-acid.jpg'
+            };
+            if (codeMap[medCode]) return codeMap[medCode];
+            return `${brand.toLowerCase().replace(/\s+/g, '-')}.jpg`;
+        }
+
+        function renderTransactions(list) {
+            const tbody = document.getElementById('transactionBody');
+            const showingText = document.getElementById('showingText');
+            tbody.innerHTML = '';
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 28px; color: #6b7280;">No transactions found for this date.</td></tr>`;
+                showingText.innerText = 'Showing 0 transactions';
+                return;
+            }
+
+            list.forEach(trx => {
+                const dateOnly = trx.created_at.split('•')[0].trim();
+                const qtyLabel = trx.quantity === 1 ? '1 pc' : `${trx.quantity} pcs`;
+                const isVerified = trx.result === 'Verified';
+                const imgFile = getMedicineImage(trx.med_code, trx.brand);
+
+                const pillHtml = isVerified
+                    ? `<span class="result-pill verified">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                            Verified
+                       </span>`
+                    : `<span class="result-pill not-verified">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                            Not Verified
+                       </span>`;
+
+                const tr = document.createElement('tr');
+                tr.setAttribute('data-date', dateOnly);
+                tr.innerHTML = `
+                    <td>${trx.trx_number}</td>
+                    <td>
+                        <div class="med-cell">
+                            <img src="${imgFile}" alt="${trx.brand}" class="med-thumb" onerror="this.src='https://placeholder.com'">
+                            <span>${trx.medicine_name}</span>
+                        </div>
+                    </td>
+                    <td class="text-center">${trx.counter_id}</td>
+                    <td class="text-center">${qtyLabel}</td>
+                    <td>${trx.created_at}</td>
+                    <td>${pillHtml}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            showingText.innerText = `Showing 1–${list.length} of ${list.length} transactions`;
+        }
+
+       function getTransactionDate(trx) {
+    const datePart = trx.created_at.split('•')[0].trim();
+    const parsedDate = new Date(datePart);
+
+    if (isNaN(parsedDate.getTime())) return '';
+
+    const year = parsedDate.getFullYear();
+    const month = String(parsedDate.getMonth() + 1).padStart(2, '0');
+    const day = String(parsedDate.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+}
+
+
+
+function clearDateFilter() {
+    document.getElementById('dateFilter').value = '';
+    renderTransactions(allTransactions);
+}
+
+        function filterByDate() {
+            const selectedDate = document.getElementById('dateFilter').value;
+            if (selectedDate === 'all') {
+                renderTransactions(allTransactions);
+            } else {
+                const filtered = allTransactions.filter(t => t.created_at.split('•')[0].trim() === selectedDate);
+                renderTransactions(filtered);
+            }
+        }
+
+       async function loadTransactions() {
+    try {
+        const response = await fetch('/api/transactions?counter_id=2');
+
+        if (!response.ok) {
+            throw new Error('Failed to load transactions');
+        }
+
+        allTransactions = await response.json();
+        renderTransactions(allTransactions);
+
+    } catch (error) {
+        console.error('Failed to load transactions:', error);
+    }
+}
+function logout() {
+    window.location.href = 'login.html';
+}
+
+        document.addEventListener('DOMContentLoaded', loadTransactions);
+    </script>
+
+
+</body>
+</html>

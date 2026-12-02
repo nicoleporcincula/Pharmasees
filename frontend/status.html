@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PharmaSees - Retrieval Status</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #f5f2fc;
+            --purple-primary: #7c3aed;
+            --purple-mid: #6d28d9;
+            --purple-light: #e6dffb;
+            --purple-lighter: #eee9fc;
+            --purple-text: #2e1065;
+            --text-main: #1e1b4b;
+            --text-muted: #5b5377;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            padding: 22px 44px 32px 44px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            position: relative;
+        }
+
+        /* Background Lavender Waves */
+        .bg-waves {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        header, .back-btn, .status-card {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header (Consistent Right-Aligned Nav) */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(124, 58, 237, 0.12);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .logo-text h1 {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+            line-height: 1.1;
+        }
+
+        .logo-text p {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .nav-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 24px;
+            border-radius: 9999px;
+            font-size: 14.5px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .nav-pill.inactive {
+            background-color: transparent;
+            color: var(--text-muted);
+        }
+
+        .nav-pill.inactive:hover {
+            background-color: rgba(124, 58, 237, 0.06);
+            color: var(--text-main);
+        }
+
+        .nav-pill.active {
+            background-color: #dfd6fa;
+            color: var(--purple-text);
+            box-shadow: 0 2px 8px rgba(109, 40, 217, 0.08);
+        }
+
+        .profile-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background-color: #dfd6fa;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--purple-text);
+        }
+
+        /* Back Pill Button */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #e4dcfb;
+            color: var(--purple-text);
+            border: none;
+            padding: 10px 22px;
+            border-radius: 9999px;
+            font-size: 14.5px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            width: fit-content;
+            transition: background 0.2s ease;
+        }
+
+        .back-btn:hover {
+            background: #d7cbf9;
+        }
+
+        /* Full-Height Main Card */
+        .status-card {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 36px 52px;
+            box-shadow: 0 14px 40px rgba(46, 16, 101, 0.07);
+            border: 1px solid rgba(221, 214, 254, 0.9);
+            display: grid;
+            grid-template-columns: 0.9fr auto 1.25fr;
+            gap: 44px;
+            align-items: center;
+            min-height: 0;
+        }
+
+        /* Vertical Divider Line */
+        .card-divider {
+            width: 1.5px;
+            height: 82%;
+            background: linear-gradient(180deg, transparent 0%, #e4dcfb 15%, #e4dcfb 85%, transparent 100%);
+        }
+
+        /* Left Column: Enlarged Medicine Preview */
+        .left-preview {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            height: 100%;
+        }
+
+        .image-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 380px;
+            height: 280px;
+            border-radius: 24px;
+            overflow: hidden;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 24px rgba(124, 58, 237, 0.08);
+            border: 1px solid #f3f0ff;
+        }
+
+        .image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .sparkle-accent {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            color: #7c3aed;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .med-name {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 4px;
+            letter-spacing: -0.6px;
+        }
+
+        .med-id {
+            font-size: 16px;
+            font-weight: 700;
+            color: #6d648a;
+        }
+
+        /* Right Column */
+        .right-status {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+            max-height: 440px;
+            gap: 20px;
+        }
+
+        .metrics-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .metric-box {
+            background: var(--purple-lighter);
+            padding: 20px 26px;
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .metric-icon {
+            color: #6d28d9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .metric-label {
+            font-size: 15px;
+            font-weight: 700;
+            color: #5b5377;
+            margin-bottom: 4px;
+        }
+
+        .metric-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1;
+        }
+
+        .instruction-box {
+            display: flex;
+            align-items: center;
+            gap: 34px;
+            padding-left: 12px;
+        }
+
+        .ring-wrapper {
+    position: relative;
+    width: 156px;
+    height: 156px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.progress-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.tray-icon {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+}
+
+        .ring-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .tray-icon {
+            color: #9f85f7;
+            position: relative;
+            z-index: 2;
+        }
+
+        .instruction-text h3 {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.9px;
+            margin-bottom: 8px;
+            line-height: 1.15;
+        }
+
+        .instruction-text p {
+            font-size: 19px;
+            font-weight: 600;
+            color: #5b5377;
+        }
+
+        .waiting-banner {
+            background: var(--purple-lighter);
+            padding: 18px 28px;
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .waiting-left {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .check-icon-circle {
+            width: 42px;
+            height: 42px;
+            background: #6d28d9;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .vertical-divider {
+            width: 1.5px;
+            height: 28px;
+            background: #9f85f7;
+        }
+
+        .waiting-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: #4c1d95;
+        }
+
+        .radial-spinner {
+            width: 32px;
+            height: 32px;
+            animation: spinLoader 1.2s linear infinite;
+            color: #7c3aed;
+        }
+
+        @keyframes spinLoader {
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Waves -->
+    <svg class="bg-waves" viewBox="0 0 1440 900" preserveAspectRatio="none">
+        <defs>
+            <linearGradient id="waveGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ede9fe" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#ddd6fe" stop-opacity="0.75"/>
+            </linearGradient>
+            <linearGradient id="waveGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#c4b5fd" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="#ede9fe" stop-opacity="0.1"/>
+            </linearGradient>
+        </defs>
+        <path d="M0,0 L1440,0 L1440,900 L0,900 Z" fill="#f6f3fd"/>
+        <path d="M900,0 C1050,260 680,520 110,900 L1440,900 L1440,0 Z" fill="url(#waveGrad1)"/>
+        <path d="M1220,0 C1120,380 860,640 420,900 L1440,900 L1440,0 Z" fill="url(#waveGrad2)"/>
+    </svg>
+
+    <!-- Header -->
+    <header>
+        <a href="dashboard.html" class="logo-container">
+            <img src="logo.png" alt="Logo" style="width: 48px; height: 48px; object-fit: contain;" onerror="this.style.display='none';">
+            <div class="logo-text">
+                <h1>PharmaSees</h1>
+               
+            </div>
+        </a>
+
+        <div class="header-right">
+            <button class="profile-btn" aria-label="User Profile">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Working Back Button (Goes back to Transactions) -->
+    <a href="#" id="backButton" class="back-btn">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"/>
+        <polyline points="12 19 5 12 12 5"/>
+    </svg>
+    Back
+</a>
+
+    <!-- Full-Viewport Status Card -->
+    <section class="status-card">
+        
+        <!-- Left Column: Enlarged Image Preview -->
+        <div class="left-preview">
+            <div class="image-wrapper">
+                <svg class="sparkle-accent" width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
+                    <line x1="8" y1="14" x2="12" y2="4"/>
+                    <line x1="18" y1="20" x2="29" y2="11"/>
+                    <line x1="23" y1="29" x2="36" y2="29"/>
+                </svg>
+                <img id="statusImage" src="paracetamol.jpg" alt="Medicine" onerror="this.src='https://via.placeholder.com/380x280?text=Medicine'">
+            </div>
+            <div id="statusMedName" class="med-name">Paracetamol 500 mg</div>
+            <div id="statusMedId" class="med-id">MED-001</div>
+        </div>
+
+        <!-- Vertical Divider -->
+        <div class="card-divider"></div>
+
+        <!-- Right Column -->
+        <div class="right-status">
+            
+            <div class="metrics-row">
+                <div class="metric-box">
+                    <div class="metric-icon">
+                        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                    </div>
+                    <div>
+                        <div class="metric-label">Compartment</div>
+                        <div id="statusCompartment" class="metric-value">1</div>
+                    </div>
+                </div>
+
+                <div class="metric-box">
+                    <div class="metric-icon">
+                        <svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    </div>
+                    <div>
+                        <div class="metric-label">Counter</div>
+                        <div id="statusCounter" class="metric-value">1</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="instruction-box">
+    <div class="ring-wrapper">
+        <!-- Progress Ring -->
+        <svg class="progress-ring" width="120" height="120" viewBox="0 0 120 120">
+            <circle
+                class="progress-ring-bg"
+                cx="60"
+                cy="60"
+                r="52"
+                fill="none"
+                stroke="#e9d5ff"
+                stroke-width="8"
+            />
+
+            <circle
+                class="progress-ring-circle"
+                cx="60"
+                cy="60"
+                r="52"
+                fill="none"
+                stroke="#7c3aed"
+                stroke-width="8"
+                stroke-linecap="round"
+                transform="rotate(-90 60 60)"
+            />
+        </svg>
+
+        <!-- Tray Icon -->
+        <div class="tray-icon">
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                <rect x="7" y="17" width="34" height="23" rx="4"
+                    stroke="#7c3aed" stroke-width="2.5"/>
+                <path d="M7 27H18L21 32H27L30 27H41"
+                    stroke="#7c3aed" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M24 7V15"
+                    stroke="#7c3aed" stroke-width="2.5"
+                    stroke-linecap="round"/>
+                <path d="M19 12L24 17L29 12"
+                    stroke="#7c3aed" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+    </div>
+
+    <div class="instruction-text">
+        <h3 id="instructionTitle">Please Retrieve<br>the Medicine</h3>
+
+        <p id="instructionDescription">
+            Please retrieve
+            <strong id="statusQtyText" style="color: #7c3aed;">1 pc</strong>
+            from Compartment
+            <span id="instructionCompartment">1</span>.
+        </p>
+    </div>
+</div>
+
+<!-- Status Banner -->
+
+
+                       <div class="waiting-banner" id="statusBanner">
+                <div class="waiting-left">
+                    <div class="check-icon-circle" id="statusIconCircle">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    </div>
+                    <div class="vertical-divider"></div>
+                    <div>
+                        <div class="waiting-text" id="statusMainText">Waiting for sensor verification...</div>
+                        <div id="statusSubText" style="font-size: 13px; color: #6b7280; font-weight: 500; margin-top: 2px;">The system is automatically checking the sensor readings.</div>
+                    </div>
+                </div>
+
+                <svg class="radial-spinner" id="statusSpinner" viewBox="0 0 32 32" fill="currentColor">
+                    <circle cx="16" cy="4" r="2.5" opacity="1"/>
+                    <circle cx="24.5" cy="7.5" r="2.3" opacity="0.85"/>
+                    <circle cx="28" cy="16" r="2.1" opacity="0.7"/>
+                    <circle cx="24.5" cy="24.5" r="1.9" opacity="0.55"/>
+                    <circle cx="16" cy="28" r="1.7" opacity="0.4"/>
+                    <circle cx="7.5" cy="24.5" r="1.5" opacity="0.3"/>
+                    <circle cx="4" cy="16" r="1.4" opacity="0.2"/>
+                    <circle cx="7.5" cy="7.5" r="1.3" opacity="0.12"/>
+                </svg>
+            </div>
+        </div>
+    </section>
+<script>
+    const params = new URLSearchParams(window.location.search);
+
+    const retrievalId = params.get('retrieval_id');
+    const medName = params.get('med') || 'Paracetamol 500 mg';
+    const medId = params.get('id') || 'MED-001';
+    const compartment = params.get('comp') || '1';
+    const counter = params.get('counter') || '1';
+    const quantity = params.get('qty') || '1';
+    const imgSrc = params.get('img') || 'paracetamol.jpg';
+
+    const backButton = document.getElementById('backButton');
+
+    const counterPage = {
+        '1': 'counter1.html',
+        '2': 'counter2.html',
+        '3': 'counter3.html'
+    };
+
+    if (backButton) {
+        backButton.href = counterPage[counter] || 'dashboard.html';
+    }
+
+    // Display retrieval information
+    document.getElementById('statusMedName').innerText = medName;
+    document.getElementById('statusMedId').innerText = medId;
+    document.getElementById('statusCompartment').innerText = compartment;
+    document.getElementById('instructionCompartment').innerText = compartment;
+    document.getElementById('statusCounter').innerText = counter;
+    document.getElementById('statusImage').src = imgSrc;
+
+    document.getElementById('statusQtyText').innerText =
+        quantity === '1' ? '1 pc' : `${quantity} pcs`;
+
+    // Status display elements
+    const banner = document.getElementById('statusBanner');
+    const mainText = document.getElementById('statusMainText');
+    const subText = document.getElementById('statusSubText');
+    const iconCircle = document.getElementById('statusIconCircle');
+    const spinner = document.getElementById('statusSpinner');
+
+    const instructionTitle = document.getElementById('instructionTitle');
+    const instructionDescription = document.getElementById('instructionDescription');
+
+    let pollTimer = null;
+    let lastDisplayedState = '';
+
+    function setStatus(
+        state,
+        title,
+        message,
+        instruction,
+        description,
+        color,
+        background,
+        icon
+    ) {
+        // Prevent unnecessary DOM updates
+        if (lastDisplayedState === state) return;
+        lastDisplayedState = state;
+
+        banner.style.background = background;
+        iconCircle.style.background = color;
+        mainText.style.color = color;
+        subText.style.color = color;
+
+        mainText.innerText = title;
+        subText.innerText = message;
+
+        instructionTitle.innerHTML = instruction;
+        instructionDescription.innerHTML = description;
+
+        iconCircle.innerHTML = icon;
+
+        if (spinner) {
+            spinner.style.display =
+                state === 'completed' || state === 'failed'
+                    ? 'none'
+                    : 'block';
+        }
+
+        if (state === 'completed' || state === 'failed') {
+            if (pollTimer) {
+                clearInterval(pollTimer);
+                pollTimer = null;
+            }
+        }
+    }
+
+    const checkIcon = `
+        <svg width="20" height="20" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="3"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+        </svg>
+    `;
+
+    const errorIcon = `
+        <svg width="20" height="20" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="3"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+    `;
+
+    const waitingIcon = `
+        <svg width="20" height="20" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="3"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <line x1="12" y1="7" x2="12" y2="12"/>
+            <line x1="12" y1="12" x2="16" y2="15"/>
+        </svg>
+    `;
+
+    function showWaitingForSensor() {
+        setStatus(
+            'waiting_sensor',
+            'Waiting for Load-Cell Verification',
+            'Please remove the requested medicine. The system is monitoring the platform.',
+            'Please Retrieve<br>the Medicine',
+            `Please retrieve <strong style="color:#7c3aed">${quantity} ${quantity === '1' ? 'pc' : 'pcs'}</strong> from Compartment <span>${compartment}</span>.`,
+            '#6d28d9',
+            '#eee9fc',
+            waitingIcon
+        );
+    }
+
+    function showSensorPassed() {
+        setStatus(
+            'sensor_passed',
+            'Medicine Removal Detected',
+            'Load-cell verification passed. Proceed to the POS for barcode verification.',
+            'Removal<br>Confirmed',
+            `The requested <strong style="color:#7c3aed">${quantity} ${quantity === '1' ? 'pc' : 'pcs'}</strong> has been detected as removed. Please proceed to POS ${counter}.`,
+            '#047857',
+            '#ecfdf5',
+            checkIcon
+        );
+    }
+
+    function showAwaitingPOS() {
+        setStatus(
+            'awaiting_pos',
+            'Awaiting POS Verification',
+            'Sensor verification is complete. The barcode verification is the next step.',
+            'Proceed to<br>POS Verification',
+            `Please scan the barcode for <strong style="color:#7c3aed">${medName}</strong> at POS ${counter}.`,
+            '#6d28d9',
+            '#eee9fc',
+            waitingIcon
+        );
+    }
+
+    function showCompleted() {
+        setStatus(
+            'completed',
+            'Transaction Completed',
+            'Both load-cell and barcode verification passed. Stock has been updated.',
+            'Retrieval<br>Completed',
+            `Successfully verified <strong style="color:#7c3aed">${quantity} ${quantity === '1' ? 'pc' : 'pcs'}</strong> of ${medName}.`,
+            '#065f46',
+            '#ecfdf5',
+            checkIcon
+        );
+    }
+
+    function showFailed(message) {
+        setStatus(
+            'failed',
+            'Verification Failed',
+            message || 'The verification process was unsuccessful. Stock has not been deducted.',
+            'Verification<br>Unsuccessful',
+            'The retrieval could not be verified. Please notify the cashier or system administrator.',
+            '#991b1b',
+            '#fef2f2',
+            errorIcon
+        );
+    }
+
+    async function checkVerificationStatus() {
+        if (!retrievalId) {
+            showFailed('Missing retrieval ID. Please return to the counter and submit the request again.');
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/retrievals/${retrievalId}`);
+
+            if (!response.ok) {
+                return;
+            }
+
+            const data = await response.json();
+
+            // Failed retrieval
+            if (
+                data.status === 'Not Verified' ||
+                data.queue_state === 'Sensor Failed'
+            ) {
+                showFailed(data.verification_message);
+                return;
+            }
+
+            // Completed transaction
+            if (
+                data.status === 'Completed' ||
+                data.status === 'Verified' ||
+                data.queue_state === 'Completed'
+            ) {
+                showCompleted();
+                return;
+            }
+
+            // Sensor verification passed, POS not yet verified
+            if (
+                data.sensor_verified === 1 ||
+                data.sensor_verified === true ||
+                data.queue_state === 'Awaiting POS' ||
+                data.queue_state === 'POS Verified'
+            ) {
+                if (
+                    data.pos_verified === 1 ||
+                    data.pos_verified === true
+                ) {
+                    showCompleted();
+                } else {
+                    showAwaitingPOS();
+                }
+
+                return;
+            }
+
+            // Sensor verification has not passed
+            showWaitingForSensor();
+
+        } catch (error) {
+            console.error('Error polling retrieval status:', error);
+        }
+    }
+
+    // Initial display
+    showWaitingForSensor();
+
+    // Poll every 1.5 seconds
+    checkVerificationStatus();
+
+    pollTimer = setInterval(checkVerificationStatus, 1500);
+</script>
+
+
+</body>
+</html>

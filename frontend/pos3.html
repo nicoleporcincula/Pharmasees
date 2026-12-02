@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PharmaSees — POS 3 Barcode Verification</title>
+    <script src="/html5-qrcode.min.js" type="text/javascript"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { background: #f6f3fd; color: #1e1b4b; min-height: 100vh; padding-bottom: 48px; }
+
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 18px 40px; background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px); border-bottom: 1px solid #ede9fe;
+        }
+        .logo-container { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+        .logo-text h1 { font-size: 20px; font-weight: 800; color: #1e1b4b; }
+        .logo-text p { font-size: 12px; color: #6b7280; font-weight: 600; }
+
+        .nav-links { display: flex; gap: 10px; }
+        .nav-pill {
+            display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px;
+            border-radius: 99px; font-weight: 700; font-size: 14px; text-decoration: none;
+        }
+        .nav-pill.inactive { color: #6b7280; background: transparent; }
+        .nav-pill.active { background: #7c3aed; color: #fff; box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25); }
+
+        .container { max-width: 1120px; margin: 32px auto; padding: 0 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+        @media (max-width: 860px) {
+    header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding: 14px 16px;
+    }
+    .logo-container {
+        justify-content: center;
+    }
+    .nav-links {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        width: 100%;
+    }
+    .nav-pill {
+        justify-content: center;
+        padding: 10px 6px;
+        font-size: 13px;
+        text-align: center;
+    }
+    .container {
+        grid-template-columns: 1fr;
+        margin: 16px auto;
+        padding: 0 14px;
+        gap: 16px;
+    }
+    .card {
+        padding: 20px 16px;
+        border-radius: 20px;
+    }
+    .cam-controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+    .manual-row {
+        flex-direction: column;
+    }
+    .manual-row input,
+    .manual-row button {
+        width: 100%;
+    }
+}
+ 
+
+        .card {
+            background: #fff; border-radius: 24px; padding: 28px;
+            border: 1px solid #ede9fe; box-shadow: 0 10px 30px rgba(30, 27, 75, 0.05);
+        }
+        .card h2 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+        .card p.sub { font-size: 14px; color: #6b7280; margin-bottom: 20px; }
+
+        #reader { width: 100%; border-radius: 16px; overflow: hidden; border: 2px dashed #ddd6fe; background: #faf9fc; }
+        .cam-controls { display: flex; gap: 10px; margin-top: 14px; }
+        .btn {
+            border: none; padding: 12px 18px; border-radius: 14px; font-weight: 700;
+            font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-primary { background: #7c3aed; color: #fff; box-shadow: 0 6px 16px rgba(124, 58, 237, 0.25); }
+        .btn-secondary { background: #f3f0ff; color: #4c1d95; }
+        .btn-danger { background: #fee2e2; color: #b91c1c; }
+
+        .manual-row { display: flex; gap: 10px; margin-top: 18px; padding-top: 18px; border-top: 1px solid #f3f0ff; }
+        .manual-row input {
+            flex: 1; padding: 12px 14px; border-radius: 12px; border: 1px solid #ddd6fe;
+            background: #faf9fc; font-size: 14px; font-weight: 600; outline: none;
+        }
+
+        .request-banner {
+            background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 16px;
+            padding: 16px; margin-bottom: 20px;
+        }
+        .request-banner select {
+            width: 100%; margin-top: 8px; padding: 10px 12px; border-radius: 10px;
+            border: 1px solid #c4b5fd; background: #fff; font-weight: 700; color: #1e1b4b;
+        }
+
+        .scanned-box {
+            background: #faf9fc; border: 1px solid #ede9fe; border-radius: 18px;
+            padding: 20px; margin-bottom: 18px;
+        }
+        .scanned-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .scanned-label { font-size: 13px; color: #6b7280; font-weight: 700; }
+        .scanned-val { font-size: 15px; font-weight: 800; color: #1e1b4b; }
+
+        .qty-controls { display: flex; align-items: center; gap: 12px; }
+        .qty-btn {
+            width: 32px; height: 32px; border-radius: 50%; border: none;
+            background: #ede9fe; color: #6d28d9; font-weight: 800; font-size: 18px; cursor: pointer;
+        }
+
+        .status-alert {
+            padding: 14px 16px; border-radius: 14px; font-size: 14px; font-weight: 700;
+            margin-bottom: 16px; display: none;
+        }
+        .status-alert.error { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+        .status-alert.success { display: block; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+        .status-alert.info { display: block; background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+
+
+        /* Scan Feedback Pop-up Modal */
+.modal-backdrop {
+    position: fixed; inset: 0; background: rgba(30, 27, 75, 0.55);
+    backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center;
+    z-index: 9999; padding: 20px;
+}
+.modal-backdrop.open { display: flex; }
+.modal-card {
+    background: #fff; border-radius: 24px; padding: 28px 24px; width: 100%; max-width: 380px;
+    text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+.modal-icon {
+    width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 14px;
+    display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 800;
+}
+.modal-icon.success { background: #dcfce7; color: #16a34a; }
+.modal-icon.error { background: #fee2e2; color: #dc2626; }
+.modal-card h3 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+.modal-card p { font-size: 14px; color: #4b5563; line-height: 1.5; margin-bottom: 20px; white-space: pre-line; }
+.modal-actions { display: flex; flex-direction: column; gap: 10px; }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="counter3.html" class="logo-container">
+        <img src="logo.png" alt="Logo" style="width: 44px; height: 44px; object-fit: contain;" onerror="this.style.display='none';">
+        <div class="logo-text">
+            <h1>PharmaSees</h1>
+            <p>POS 3 Barcode Verification</p>
+        </div>
+    </a>
+  
+</header>
+
+<div class="container">
+    <!-- Left Card: Camera & Manual Barcode Scanner -->
+    <div class="card">
+        <h2>Scan Medicine Barcode</h2>
+        <p class="sub">Point your smartphone camera at the medicine barcode or enter it manually below.</p>
+
+        <div id="reader"></div>
+
+        <div class="cam-controls">
+            <button type="button" class="btn btn-primary" onclick="startScanner()">Start Camera</button>
+            <button type="button" class="btn btn-secondary" onclick="stopScanner()">Stop Camera</button>
+        </div>
+
+        <div class="manual-row">
+            <input type="text" id="manualBarcodeInput" placeholder="Enter barcode (e.g. MED-001)" onkeydown="if(event.key==='Enter') handleBarcodeScan(this.value)">
+            <button type="button" class="btn btn-primary" onclick="handleBarcodeScan(document.getElementById('manualBarcodeInput').value)">Scan</button>
+        </div>
+    </div>
+
+    <!-- Right Card: Scanned Item & Active Request Verification -->
+    <div class="card">
+        <h2>Checkout Verification</h2>
+        <p class="sub">Matches scanned medicine and quantity against the dashboard request.</p>
+
+        <div class="request-banner">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 13px; font-weight: 800; color: #5b21b6;">ACTIVE DASHBOARD REQUEST</span>
+                <button type="button" onclick="loadActiveRequests()" style="background: none; border: none; color: #7c3aed; font-weight: 700; font-size: 12px; cursor: pointer;">↻ Refresh</button>
+            </div>
+            <select id="activeRequestSelect">
+                <option value="">Loading active requests...</option>
+            </select>
+        </div>
+
+        <div id="posAlert" class="status-alert"></div>
+
+        <div class="scanned-box">
+            <div class="scanned-row">
+                <span class="scanned-label">Medicine Name</span>
+                <span class="scanned-val" id="posMedName">—</span>
+            </div>
+            <div class="scanned-row">
+                <span class="scanned-label">Medicine ID</span>
+                <span class="scanned-val" id="posMedCode">—</span>
+            </div>
+            <div class="scanned-row">
+                <span class="scanned-label">Barcode</span>
+                <span class="scanned-val" id="posBarcode">—</span>
+            </div>
+            <div class="scanned-row" style="margin-bottom: 0; padding-top: 8px; border-top: 1px solid #ede9fe;">
+                <span class="scanned-label">Scanned Quantity</span>
+                <div class="qty-controls">
+                    <button type="button" class="qty-btn" onclick="adjustScannedQty(-1)">−</button>
+                    <span class="scanned-val" id="posScannedQty" style="font-size: 18px;">0</span>
+                    <button type="button" class="qty-btn" onclick="adjustScannedQty(1)">+</button>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 12px;">
+            <button type="button" class="btn btn-primary" style="flex: 2; padding: 15px;" onclick="verifyAgainstRequest()">Verify Barcode Match</button>
+            <button type="button" class="btn btn-danger" style="flex: 1;" onclick="resetPosScan()">Clear</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="scanPopupModal">
+    <div class="modal-card">
+        <div class="modal-icon success" id="scanPopupIcon">✓</div>
+        <h3 id="scanPopupTitle">Scan Successful!</h3>
+        <p id="scanPopupMessage">Medicine details loaded.</p>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-primary" style="width: 100%; padding: 14px;" onclick="closeScanPopup(false)">Done (View Checkout)</button>
+            <button type="button" class="btn btn-secondary" style="width: 100%; padding: 12px;" onclick="closeScanPopup(true)">Scan Another Item</button>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    let html5QrCode = null;
+    let lastScannedCode = '';
+    let lastScanTimestamp = 0;
+    const SCAN_COOLDOWN_MS = 2500; // Prevents accidental duplicate reads from camera
+
+    let currentScannedMed = null;
+    let scannedQuantity = 0;
+
+    function showAlert(type, message) {
+        const box = document.getElementById('posAlert');
+        box.className = `status-alert ${type}`;
+        box.innerText = message;
+    }
+
+    async function loadActiveRequests() {
+        try {
+            const res = await fetch('/api/retrievals/active?counter_id=3');
+            const list = await res.json();
+            const select = document.getElementById('activeRequestSelect');
+            select.innerHTML = '';
+
+            if (list.length === 0) {
+                select.innerHTML = '<option value="">No active retrieval request waiting</option>';
+                return;
+            }
+
+            list.forEach(req => {
+                const opt = document.createElement('option');
+                opt.value = req.id;
+                opt.innerText = `#${req.id} • ${req.medicine_name} (${req.quantity} pc/s) — Counter ${req.counter_id}`;
+                select.appendChild(opt);
+            });
+        } catch (err) {
+            console.error('Failed to load active requests:', err);
+        }
+    }
+
+    let isProcessingScan = false;
+
+function playScanFeedback(isSuccess) {
+    if (navigator.vibrate) navigator.vibrate(isSuccess ? 150 : 300);
+    try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = isSuccess ? 880 : 320;
+        gain.gain.value = 0.15;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, isSuccess ? 140 : 280);
+    } catch (e) {}
+}
+
+function showScanPopup(isSuccess, title, message) {
+    const icon = document.getElementById('scanPopupIcon');
+    icon.className = `modal-icon ${isSuccess ? 'success' : 'error'}`;
+    icon.innerText = isSuccess ? '✓' : '✕';
+    document.getElementById('scanPopupTitle').innerText = title;
+    document.getElementById('scanPopupMessage').innerText = message;
+    document.getElementById('scanPopupModal').classList.add('open');
+}
+
+function closeScanPopup(restartCamera) {
+    document.getElementById('scanPopupModal').classList.remove('open');
+    isProcessingScan = false;
+    if (restartCamera) startScanner();
+}
+
+async function handleBarcodeScan(rawCode) {
+    const barcode = (rawCode || '').trim();
+    if (!barcode || isProcessingScan) return;
+    isProcessingScan = true;
+
+    // Immediately close camera when barcode is detected
+    await stopScanner();
+
+    try {
+        const res = await fetch(`/api/medicines/barcode/${encodeURIComponent(barcode)}`);
+        const data = await res.json();
+
+        if (!res.ok) {
+            playScanFeedback(false);
+            const errMsg = data.error || `Barcode '${barcode}' is not registered.`;
+            showAlert('error', errMsg);
+            showScanPopup(false, 'Unregistered Barcode', errMsg);
+            return;
+        }
+
+        if (!currentScannedMed || currentScannedMed.med_code !== data.med_code) {
+            currentScannedMed = data;
+            scannedQuantity = 1;
+        } else {
+            scannedQuantity += 1;
+        }
+
+        document.getElementById('posMedName').innerText = data.name;
+        document.getElementById('posMedCode').innerText = data.med_code;
+        document.getElementById('posBarcode').innerText = data.barcode;
+        document.getElementById('posScannedQty').innerText = scannedQuantity;
+        document.getElementById('manualBarcodeInput').value = '';
+
+        playScanFeedback(true);
+        showAlert('info', `Scanned ${data.name} (Total scanned: ${scannedQuantity} pc/s).`);
+        showScanPopup(
+            true,
+            'Scan Successful!',
+            `${data.name} (${data.med_code})\nBarcode: ${data.barcode}\nScanned Quantity: ${scannedQuantity} pc(s)`
+        );
+    } catch (err) {
+        playScanFeedback(false);
+        showAlert('error', 'Network error while looking up barcode.');
+        showScanPopup(false, 'Connection Error', 'Could not reach the PharmaSees server.');
+    }
+}
+
+
+    function adjustScannedQty(delta) {
+        if (!currentScannedMed) return;
+        scannedQuantity = Math.max(1, scannedQuantity + delta);
+        document.getElementById('posScannedQty').innerText = scannedQuantity;
+    }
+
+    function resetPosScan() {
+        currentScannedMed = null;
+        scannedQuantity = 0;
+        lastScannedCode = '';
+         isProcessingScan = false;
+        document.getElementById('posMedName').innerText = '—';
+        document.getElementById('posMedCode').innerText = '—';
+        document.getElementById('posBarcode').innerText = '—';
+        document.getElementById('posScannedQty').innerText = '0';
+        document.getElementById('posAlert').className = 'status-alert';
+    }
+
+async function verifyAgainstRequest() {
+    const retrievalId = document.getElementById('activeRequestSelect').value;
+
+    if (!retrievalId) {
+        showAlert('error', 'No active retrieval request selected. Request a medicine on the dashboard first.');
+        return;
+    }
+
+    if (!currentScannedMed) {
+        showAlert('error', 'Please scan a medicine barcode first.');
+        return;
+    }
+
+    try {
+        const res = await fetch(`/api/retrievals/${retrievalId}/pos-verify`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                med_code: currentScannedMed.med_code,
+                quantity: scannedQuantity
+            })
+        });
+
+        const responseText = await res.text();
+
+        let data;
+        try {
+            data = JSON.parse(responseText);
+        } catch {
+            throw new Error(`Server returned invalid response: ${responseText}`);
+        }
+
+        console.log("POS Verification Response:", data);
+        console.log("Retrieval ID:", retrievalId);
+        console.log("HTTP Status:", res.status);
+
+        if (!res.ok || !data.verified) {
+            showAlert('error', data.error || data.message || `Verification failed. HTTP ${res.status}`);
+            return;
+        }
+
+        showAlert('success', data.message);
+
+        setTimeout(() => {
+            resetPosScan();
+            loadActiveRequests();
+        }, 2000);
+
+    } catch (err) {
+        console.error("POS Verification Error:", err);
+        showAlert('error', `Verification error: ${err.message}`);
+    }
+}
+
+ async function startScanner() {
+    isProcessingScan = false;
+    try {
+        if (typeof Html5Qrcode === "undefined") {
+            showAlert("error", "Camera library not loaded. Check html5-qrcode.min.js.");
+            return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            showAlert("error", "Camera is unavailable. Open POS using HTTPS.");
+            return;
+        }
+
+        // Ensure any previous scan session is completely stopped and cleared first
+        await stopScanner();
+        html5QrCode = new Html5Qrcode("reader");
+
+        showAlert("info", "Starting camera... Please allow camera access.");
+        await html5QrCode.start(
+            { facingMode: "environment" },
+            {
+                fps: 10,
+                qrbox: { width: 250, height: 140 }
+            },
+            (decodedText) => {
+                handleBarcodeScan(decodedText);
+            },
+            () => {}
+        );
+        showAlert("success", "Camera started successfully!");
+    } catch (err) {
+        console.error("Camera error:", err);
+        showAlert("error", "Camera failed: " + (err.message || err));
+    }
+}
+
+async function stopScanner() {
+    if (html5QrCode) {
+        try {
+            if (html5QrCode.isScanning) {
+                await html5QrCode.stop();
+            }
+            await html5QrCode.clear();
+        } catch (e) {
+            console.warn("Scanner stop/clear warning:", e);
+        }
+        html5QrCode = null;
+    }
+}
+
+     setInterval(() => {
+     const select = document.getElementById('activeRequestSelect');
+     const currentVal = select.value;
+     loadActiveRequests().then(() => {
+         if (currentVal && [...select.options].some(o => o.value === currentVal)) {
+             select.value = currentVal;
+         }
+     });
+ }, 2000);
+
+ document.addEventListener('DOMContentLoaded', loadActiveRequests);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,870 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PharmaSees - Counter 1</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-main: #f8f7fc;
+            --purple-primary: #7c3aed;
+            --purple-light: #ece8fe;
+            --purple-lighter: #f3f0ff;
+            --purple-text: #2e1065;
+            --text-main: #1e1b4b;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+            --orange-badge: #f97316;
+            --orange-bg: #fff7ed;
+            --green-badge: #10b981;
+            --green-bg: #ecfdf5;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 24px 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-decoration: none;
+        }
+
+        .logo-text h1 {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .nav-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 22px;
+            border-radius: 9999px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .nav-pill.active {
+            background-color: var(--purple-light);
+            color: var(--purple-text);
+        }
+
+        .nav-pill.inactive {
+            background-color: transparent;
+            color: var(--text-muted);
+        }
+
+        .nav-pill.inactive:hover {
+            background-color: rgba(124, 58, 237, 0.05);
+            color: var(--text-main);
+        }
+
+        .profile-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background-color: var(--purple-light);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--purple-text);
+        }
+
+        /* Hero Banner */
+
+        .hero-banner {
+            background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 50%, #ddd6fe 100%);
+            border-radius: 28px;
+            padding: 35px 56px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(221, 214, 254, 0.6);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 650px;
+        }
+
+        .hero-content h2 {
+            font-size: 44px;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -1px;
+            margin-bottom: 12px;
+        }
+
+        .hero-content p {
+            font-size: 16px;
+            color: var(--text-muted);
+            margin-bottom: 32px;
+            font-weight: 500;
+        }
+
+        /* Search Bar */
+
+        .search-box {
+            position: relative;
+            background: white;
+            border-radius: 9999px;
+            padding: 8px 8px 8px 24px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 10px 25px -5px rgba(124, 58, 237, 0.1);
+            border: 1px solid rgba(221, 214, 254, 0.8);
+        }
+
+        .search-box svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--text-muted);
+            margin-right: 12px;
+        }
+
+        .search-box input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 15px;
+            color: var(--text-main);
+            background: transparent;
+        }
+
+        .search-box input::placeholder {
+            color: #9ca3af;
+        }
+
+        /* Banner Illustration */
+
+        .banner-illustration {
+            position: absolute;
+            right: 40px;
+            bottom: -20px;
+            display: flex;
+            align-items: flex-end;
+            gap: 16px;
+            opacity: 0.85;
+            pointer-events: none;
+        }
+
+        .cross-shape {
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(8px);
+            border-radius: 24px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 12px 30px rgba(124, 58, 237, 0.08);
+        }
+
+        .cross-shape::before,
+        .cross-shape::after {
+            content: '';
+            position: absolute;
+            background: #d8b4fe;
+            border-radius: 6px;
+        }
+
+        .cross-shape::before {
+            width: 36px;
+            height: 80px;
+        }
+
+        .cross-shape::after {
+            width: 80px;
+            height: 36px;
+        }
+
+        .pill-capsule-illus {
+            width: 110px;
+            height: 70px;
+            background: linear-gradient(135deg, #c084fc 0%, #7c3aed 100%);
+            border-radius: 35px;
+            transform: rotate(-35deg);
+            box-shadow: 0 15px 35px rgba(124, 58, 237, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pill-capsule-illus::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 50%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Section Header */
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+        }
+
+        .section-header h3 {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+        }
+
+        .monitored-count {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* Medicines Grid */
+
+        .medicines-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .medicine-card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .medicine-card.highlighted {
+            border: 2px solid #fb923c;
+            box-shadow: 0 10px 30px rgba(251, 146, 60, 0.15);
+        }
+
+        .card-image-container {
+            width: 100%;
+            height: 150px;
+            margin-bottom: 12px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+        }
+
+        .card-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 2px;
+        }
+
+        .card-id {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .card-stats {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            background: #faf9fc;
+            border-radius: 14px;
+            margin-bottom: 16px;
+            border: 1px solid #f3f0ff;
+        }
+
+        .stat-units {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .stat-units svg {
+            width: 18px;
+            height: 18px;
+            fill: var(--text-muted);
+        }
+
+        .divider-vertical {
+            width: 1px;
+            height: 20px;
+            background-color: var(--border-color);
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 9999px;
+        }
+
+        .status-badge.available {
+            color: #059669;
+            background-color: var(--green-bg);
+        }
+
+        .status-badge.available .dot {
+            width: 7px;
+            height: 7px;
+            background-color: var(--green-badge);
+            border-radius: 50%;
+        }
+
+        .status-badge.low-stock {
+            color: #d97706;
+            background-color: var(--orange-bg);
+        }
+
+        .status-badge.low-stock .dot {
+            width: 7px;
+            height: 7px;
+            background-color: var(--orange-badge);
+            border-radius: 50%;
+        }
+
+        /* Compartment Button */
+
+        .compartment-btn {
+            width: 100%;
+            background-color: var(--purple-lighter);
+            color: var(--purple-text);
+            border: none;
+            padding: 14px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        .compartment-btn:hover {
+            background-color: var(--purple-light);
+        }
+
+        .compartment-btn:active {
+            transform: scale(0.98);
+        }
+
+        .compartment-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: var(--purple-primary);
+        }
+
+        /* Modal */
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(30, 27, 75, 0.4);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-container {
+            background: white;
+            width: 620px;
+            max-width: 95%;
+            border-radius: 28px;
+            padding: 32px 36px;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.2);
+            position: relative;
+            animation: modalPop 0.25s ease-out;
+        }
+
+        @keyframes modalPop {
+            from {
+                transform: scale(0.95);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive Design */
+
+        @media (max-width: 1024px) {
+            .medicines-grid {
+                grid-template-columns: repeat(1, 1fr);
+            }
+
+            body {
+                padding: 16px 20px;
+            }
+
+            .hero-banner {
+                padding: 32px 24px;
+            }
+
+            .banner-illustration {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            .header-right {
+                flex-wrap: wrap;
+            }
+
+            .modal-container {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header>
+        <a href="counter1.html" class="logo-container">
+            <img src="logo.png" alt="Logo"
+                 style="width: 40px; height: 40px; object-fit: contain;"
+                 onerror="this.style.display='none';">
+
+            <div class="logo-text">
+                <h1>PharmaSees</h1>
+            </div>
+        </a>
+
+        <div class="header-right">
+            <div class="nav-links">
+                <a href="counter1.html" class="nav-pill active">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M6 3h12l2 6-8 12L4 9l2-6z"/>
+                    </svg>
+                    Medicines
+                </a>
+
+                <a href="transactions1.html" class="nav-pill inactive">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="9"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    Transactions
+                </a>
+            </div>
+
+            <button class="profile-btn" aria-label="Logout" onclick="logout()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M10 17l5-5-5-5v3H3v4h7v3zm9-14H5a2 2 0 0 0-2 2v4h2V5h14v14H5v-4H3v4a2 2 0 0 0 2 2h14a2 2 0 0 0-2-2V5a2 2 0 0 0-2-2z"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero Banner -->
+    <section class="hero-banner">
+        <div class="hero-content">
+            <h2>Counter 1</h2>
+            <p>Find and request a medicine.</p>
+
+            <div class="search-box">
+                <svg viewBox="0 0 24 24">
+                    <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                </svg>
+
+                <input type="text" id="searchInput"
+                       placeholder="Search medicine name or ID..."
+                       oninput="filterMedicines()">
+            </div>
+        </div>
+
+        <div class="banner-illustration">
+            <div class="cross-shape"></div>
+            <div class="pill-capsule-illus"></div>
+        </div>
+    </section>
+
+    <!-- Medicines Section -->
+    <section>
+        <div class="section-header">
+            <h3>Medicines</h3>
+            <div style="display: flex; align-items: center; gap: 14px;">
+                <span class="monitored-count" id="monitoredCount">3 monitored medicines</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Medicines Grid -->
+    <div class="medicines-grid" id="medicinesGrid"></div>
+
+    <!-- Request Modal -->
+    <div class="modal-overlay" id="requestModal">
+        <div class="modal-container">
+
+            <!-- Header -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div style="width: 44px; height: 44px; background: #ece8fe; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #7c3aed; font-size: 20px;">💊</div>
+
+                    <h3 style="font-size: 22px; font-weight: 800; color: #1e1b4b;">
+                        Confirm Medicine Request
+                    </h3>
+                </div>
+
+                <button onclick="closeModal()"
+                        style="background: none; border: none; font-size: 24px; cursor: pointer; color: #6b7280; padding: 4px;">
+                    &times;
+                </button>
+            </div>
+
+            <!-- Medicine Details -->
+            <div style="background: #faf9fc; padding: 22px; border-radius: 20px; margin-bottom: 20px; border: 1px solid #f3f0ff; display: flex; align-items: center; gap: 20px;">
+
+                <div style="width: 120px; height: 90px; border-radius: 14px; overflow: hidden; flex-shrink: 0; background: #fff; border: 1px solid #eee;">
+                    <img id="modalImage" src="" alt="Medicine"
+                         style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+
+                <div>
+                    <div id="modalMedName" style="font-weight: 800; font-size: 20px; color: #1e1b4b; margin-bottom: 4px;">-</div>
+                    <div id="modalMedId" style="font-size: 14px; color: #6b7280; font-weight: 600; margin-bottom: 10px;">-</div>
+
+                    <div style="display: inline-flex; align-items: center; gap: 6px; background: #ecfdf5; color: #059669; padding: 6px 14px; border-radius: 99px; font-size: 13px; font-weight: 700;">
+                        <span style="width: 8px; height: 8px; background: #10b981; border-radius: 50%;"></span>
+                        <span id="modalStockText">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compartment -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding: 0 4px;">
+                <span style="font-size: 16px; color: #6b7280; font-weight: 700;">Assigned Compartment</span>
+                <span id="modalCompartment" style="background: #f3f0ff; color: #2e1065; padding: 8px 18px; border-radius: 99px; font-size: 15px; font-weight: 800;">-</span>
+            </div>
+
+            <!-- Quantity -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; padding: 0 4px;">
+                <label for="modalQuantityInput" style="font-size: 16px; color: #6b7280; font-weight: 700;">
+                    Quantity
+                </label>
+
+                <div style="display: flex; align-items: center; gap: 10px; background: #f3f0ff; border: 1px solid #ddd6fe; padding: 4px 12px; border-radius: 99px;">
+                    <button type="button" onclick="changeQuantity(-1)"
+                            style="background: none; border: none; color: #7c3aed; font-size: 18px; font-weight: 800; cursor: pointer; padding: 0 6px;">
+                        −
+                    </button>
+
+                    <input id="modalQuantityInput" type="number" value="1" min="1"
+                           style="width: 44px; text-align: center; background: transparent; border: none; color: #2e1065; font-size: 15px; font-weight: 800; outline: none;">
+
+                    <button type="button" onclick="changeQuantity(1)"
+                            style="background: none; border: none; color: #7c3aed; font-size: 18px; font-weight: 800; cursor: pointer; padding: 0 6px;">
+                        +
+                    </button>
+                </div>
+            </div>
+
+            <!-- Confirm -->
+            <button onclick="confirmRequest()"
+                    style="width: 100%; background: #7c3aed; color: white; border: none; padding: 18px; border-radius: 16px; font-weight: 800; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 8px 20px rgba(124, 58, 237, 0.3);">
+                Confirm Request &rarr;
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        let currentModalData = {};
+        let isSubmitting = false;
+
+        async function loadMedicines() {
+            try {
+                const response = await fetch('/api/medicines');
+
+                if (!response.ok) {
+                    throw new Error('Failed to retrieve medicines.');
+                }
+
+                const medicines = await response.json();
+                const grid = document.getElementById('medicinesGrid');
+
+                grid.innerHTML = '';
+
+                medicines.forEach(med => {
+                    const isLowStock =
+                        med.status.toLowerCase() === 'low stock' ||
+                        med.stock <= 10;
+
+                    const badgeClass = isLowStock ? 'low-stock' : 'available';
+                    const badgeLabel = isLowStock ? 'Low Stock' : 'Available';
+                    const compLabel = `Compartment ${med.compartment}`;
+                    const stockText = `${med.stock} units available`;
+
+                    const card = document.createElement('div');
+
+                    card.className = 'medicine-card';
+                    card.setAttribute('data-name', med.name.toLowerCase());
+                    card.setAttribute('data-id', med.med_code.toLowerCase());
+
+                    card.innerHTML = `
+                        <div class="card-image-container">
+                            <img src="${med.image_file}" alt="${med.name}">
+                        </div>
+
+                        <div>
+                            <div class="card-title">${med.name}</div>
+                            <div class="card-id">${med.med_code}</div>
+
+                            <div class="card-stats">
+                                <div class="stat-units">
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M21 16.5c0 .38-.21.71-.53.88l-7.9 4.44c-.16.12-.36.18-.57.18s-.41-.06-.57-.18l-7.9-4.44A1.003 1.003 0 0 1 3 16.5v-9c0-.38.21-.71.53-.88l7.9-4.44c.16-.12.36-.18.57-.18s.41.06.57.18l7.9 4.44c.32.17.53.5.53.88v9z"/>
+                                    </svg>
+                                    ${med.stock} units
+                                </div>
+
+                                <div class="divider-vertical"></div>
+
+                                <div class="status-badge ${badgeClass}">
+                                    <div class="dot"></div>
+                                    ${badgeLabel}
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="compartment-btn"
+                            onclick="locateCompartment(
+                                '${compLabel}',
+                                '${med.med_code}',
+                                '${med.name}',
+                                '${stockText}',
+                                '${med.image_file}'
+                            )">
+
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                            </svg>
+
+                            ${compLabel}
+                        </button>
+                    `;
+
+                    grid.appendChild(card);
+                });
+
+                document.getElementById('monitoredCount').innerText =
+                    `${medicines.length} monitored ${medicines.length === 1 ? 'medicine' : 'medicines'}`;
+
+                filterMedicines();
+
+            } catch (error) {
+                console.error('Failed to load medicines:', error);
+            }
+        }
+
+        function filterMedicines() {
+            const query = document.getElementById('searchInput')
+                .value.toLowerCase().trim();
+
+            const cards = document.querySelectorAll('.medicine-card');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const name = card.getAttribute('data-name');
+                const id = card.getAttribute('data-id');
+
+                if (name.includes(query) || id.includes(query)) {
+                    card.style.display = 'flex';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            document.getElementById('monitoredCount').innerText =
+                `${visibleCount} monitored ${visibleCount === 1 ? 'medicine' : 'medicines'}`;
+        }
+
+        function changeQuantity(delta) {
+            const input = document.getElementById('modalQuantityInput');
+            const maxStock = parseInt(input.max, 10) || 99;
+            let val = parseInt(input.value, 10) || 1;
+
+            val = Math.max(1, Math.min(maxStock, val + delta));
+            input.value = val;
+        }
+
+        function locateCompartment(
+            compartmentName,
+            medId,
+            medName,
+            stockText,
+            imageSrc
+        ) {
+            const modal = document.getElementById('requestModal');
+            const availableStock = parseInt(stockText, 10) || 1;
+
+            currentModalData = {
+                compartmentName,
+                medId,
+                medName,
+                imageSrc,
+                availableStock
+            };
+
+            document.getElementById('modalCompartment').innerText =
+                compartmentName;
+
+            document.getElementById('modalMedId').innerText = medId;
+            document.getElementById('modalMedName').innerText = medName;
+            document.getElementById('modalStockText').innerText = stockText;
+            document.getElementById('modalImage').src = imageSrc;
+
+            const qtyInput = document.getElementById('modalQuantityInput');
+
+            qtyInput.value = 1;
+            qtyInput.max = Math.max(1, availableStock);
+
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('requestModal').style.display = 'none';
+        }
+
+        async function confirmRequest() {
+            if (isSubmitting) return;
+
+            isSubmitting = true;
+
+            const counterId = 1;
+            const quantity =
+                parseInt(document.getElementById('modalQuantityInput').value, 10) || 1;
+
+            const medCode = currentModalData.medId || 'MED-001';
+
+            try {
+                const response = await fetch('/api/retrievals', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        med_code: medCode,
+                        counter_id: counterId,
+                        quantity: quantity
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    alert(result.error || 'Failed to create retrieval request.');
+                    isSubmitting = false;
+                    return;
+                }
+
+                window.location.href =
+                    `status.html?retrieval_id=${result.retrieval_id}` +
+                    `&med=${encodeURIComponent(result.medicine_name)}` +
+                    `&comp=${result.compartment}` +
+                    `&id=${encodeURIComponent(result.med_code)}` +
+                    `&counter=${result.counter_id}` +
+                    `&qty=${quantity}` +
+                    `&img=${encodeURIComponent(currentModalData.imageSrc || 'paracetamol.jpg')}`;
+
+            } catch (error) {
+                console.error('Error submitting retrieval request:', error);
+                alert('Unable to submit the retrieval request.');
+                isSubmitting = false;
+            }
+        }
+
+        function logout() {
+            window.location.href = 'login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadMedicines();
+
+            // Automatically refresh displayed stock
+            setInterval(loadMedicines, 3000);
+        });
+    </script>
+
+</body>
+</html>
